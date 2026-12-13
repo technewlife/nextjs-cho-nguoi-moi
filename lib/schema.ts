@@ -5,7 +5,7 @@ export const users = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text().notNull(),
   email: text().notNull().unique(),
-  password: text().notNull(), // mật khẩu đã băm, không bao giờ lưu bản gốc
+  password: text().notNull(), // mật khẩu đã băm, không lưu bản gốc
 });
 
 // Bảng posts trong PostgreSQL: mỗi dòng là một bài viết

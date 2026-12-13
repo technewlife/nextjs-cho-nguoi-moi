@@ -5,7 +5,7 @@ type Props = { postId: number; authorId?: number | null };
 
 export default async function DeleteButton({ postId, authorId }: Props) {
   const user = await getCurrentUser();
-  if (!user || user.id !== authorId) return null; // chỉ tác giả mới thấy nút
+  if (!user || user.id !== authorId) return null; // chỉ tác giả thấy nút
 
   return (
     <form action={deletePost.bind(null, postId)} className="mt-6">

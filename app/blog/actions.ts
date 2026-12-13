@@ -27,7 +27,7 @@ export async function createPost(
     return { errors, values: { title, body } };
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 1500)); // giả lập lưu chậm
+  await new Promise((r) => setTimeout(r, 1500)); // giả lập lưu chậm
   const post = await addLocalPost({ title, body, authorId: user.id });
   updateTag("posts");
   redirect(`/blog/${post.id}`);
