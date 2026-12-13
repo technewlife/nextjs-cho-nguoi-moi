@@ -1,6 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { findComments, findLocalPost, searchLocalPosts } from "./db";
-
+import {
+  findAllPostsForSitemap,
+  findComments,
+  findLocalPost,
+  searchLocalPosts,
+} from "./db";
 
 export type Post = {
   id: number;
@@ -30,6 +34,14 @@ export async function getPost(id: string): Promise<Post | null> {
   cacheTag("posts");
   const postId = Number(id);
   return Number.isInteger(postId) ? findLocalPost(postId) : null;
+}
+
+// Danh sách id và ngày đăng cho sitemap.xml, tự làm mới theo thẻ posts
+export async function getAllPostIds() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("posts");
+  return findAllPostsForSitemap();
 }
 
 // Bình luận lấy từ database (Tập 9), cache theo từng bài

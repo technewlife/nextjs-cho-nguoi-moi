@@ -1,6 +1,5 @@
 import { searchPosts } from "@/lib/posts";
-
-const SITE = "http://localhost:3000";
+import { SITE_URL } from "@/lib/site";
 
 // & < > trong tiêu đề làm hỏng XML: đổi sang dạng an toàn
 function escapeXml(text: string) {
@@ -18,7 +17,7 @@ export async function GET() {
       (p) => `
     <item>
       <title>${escapeXml(p.title)}</title>
-      <link>${SITE}/blog/${p.id}</link>
+      <link>${SITE_URL}/blog/${p.id}</link>
       <pubDate>${p.createdAt.toUTCString()}</pubDate>
     </item>`,
     )
@@ -28,7 +27,7 @@ export async function GET() {
 <rss version="2.0">
   <channel>
     <title>Blog TechNewLife</title>
-    <link>${SITE}</link>
+    <link>${SITE_URL}</link>
     <description>Học Next.js cùng TechNewLife</description>${items}
   </channel>
 </rss>`;

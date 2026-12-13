@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import LoginForm from "./login-form";
+
+export const metadata: Metadata = {
+  title: "Đăng nhập",
+  robots: { index: false, follow: false },
+};
 
 export default function LoginPage() {
   return (

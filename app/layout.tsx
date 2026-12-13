@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 import { Be_Vietnam_Pro } from "next/font/google";
+import { BASE_OG, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import NavLink from "./nav-link";
 import UserMenu from "./user-menu";
@@ -14,8 +15,16 @@ const beVietnam = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "My App",
-  description: "Học Next.js cùng TechNewLife",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: "%s | TechNewLife",
+  },
+  description: "Blog học Next.js 16 từ con số 0 cùng TechNewLife",
+  openGraph: {
+    ...BASE_OG,
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { getPost } from "@/lib/posts";
 import EditForm from "./edit-form";
+
+export const metadata: Metadata = {
+  title: "Sửa bài viết",
+  robots: { index: false, follow: false },
+};
 
 type Props = PageProps<"/blog/[id]/edit">;
 

@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { parsePage, searchPosts } from "@/lib/posts";
 import Pagination from "./pagination";
+
+export const metadata: Metadata = {
+  title: "Bài viết",
+  description: "Danh sách bài viết hướng dẫn Next.js 16 và lập trình web.",
+};
 
 type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 

@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SignupForm from "./signup-form";
+
+export const metadata: Metadata = {
+  title: "Đăng ký",
+  robots: { index: false, follow: false },
+};
 
 export default function SignupPage() {
   return (

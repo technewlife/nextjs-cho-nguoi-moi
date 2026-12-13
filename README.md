@@ -15,6 +15,7 @@ Mã nguồn blog được làm dần qua series [Next.js cho người mới](htt
 | 9 | [Bình luận và phân quyền tác giả](https://youtu.be/KqJ25hdQmA4) | `tap-9` |
 | 10 | [Tự làm API cho blog](https://youtu.be/rWbx8EK9IIA) | `tap-10` |
 | 11 | [Ảnh bìa, font và logo](https://youtu.be/yic2EMxpkxk) | `tap-11` |
+| 12 | [SEO và Metadata](https://youtu.be/DKHg1SelGIo) | `tap-12` |
 
 Xem mã đúng như cuối một tập:
 

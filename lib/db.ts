@@ -46,6 +46,14 @@ export async function findLocalPost(id: number): Promise<Post | null> {
   return post ?? null;
 }
 
+// Lấy id và ngày đăng của mọi bài viết để dựng sitemap.xml
+export async function findAllPostsForSitemap() {
+  return db
+    .select({ id: posts.id, createdAt: posts.createdAt })
+    .from(posts)
+    .orderBy(desc(posts.id));
+}
+
 type NewPost = {
   title: string;
   body: string;
