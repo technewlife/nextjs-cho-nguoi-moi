@@ -9,6 +9,7 @@ export type Post = {
   title: string;
   body: string;
   createdAt?: Date; // chỉ bài lưu trong database mới có
+  authorId?: number | null; // id người viết bài
 };
 
 export async function getPosts(): Promise<Post[]> {

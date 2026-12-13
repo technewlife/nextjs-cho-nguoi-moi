@@ -1,6 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { posts } from "./schema";
+import { posts, users } from "./schema";
 import type { Post } from "./posts";
 
 // Kết nối tới PostgreSQL (địa chỉ nằm trong file .env.local)
@@ -11,11 +11,41 @@ export async function readLocalPosts(): Promise<Post[]> {
   return rows.map((row) => ({ userId: 0, ...row }));
 }
 
-export async function addLocalPost(data: { title: string; body: string }) {
+type NewPost = { title: string; body: string; authorId: number };
+
+export async function addLocalPost(data: NewPost) {
   const [post] = await db.insert(posts).values(data).returning();
   return post;
 }
 
-export async function deleteLocalPost(id: number) {
-  await db.delete(posts).where(eq(posts.id, id));
+export async function deleteLocalPost(id: number, authorId: number) {
+  // chỉ xóa khi đúng id VÀ đúng tác giả
+  await db
+    .delete(posts)
+    .where(and(eq(posts.id, id), eq(posts.authorId, authorId)));
+}
+
+// ----- Tài khoản người dùng -----
+
+type NewUser = { name: string; email: string; password: string };
+
+export async function createUser(data: NewUser) {
+  const [user] = await db
+    .insert(users)
+    .values(data)
+    .returning({ id: users.id });
+  return user;
+}
+
+export async function findUserByEmail(email: string) {
+  const [user] = await db.select().from(users).where(eq(users.email, email));
+  return user;
+}
+
+export async function findUserById(id: number) {
+  const [user] = await db
+    .select({ id: users.id, name: users.name }) // không lấy mật khẩu
+    .from(users)
+    .where(eq(users.id, id));
+  return user;
 }

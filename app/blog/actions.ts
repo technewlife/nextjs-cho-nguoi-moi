@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
 import { addLocalPost, deleteLocalPost } from "@/lib/db";
 
 export type FormState = {
@@ -9,7 +10,13 @@ export type FormState = {
   values?: { title: string; body: string };
 };
 
-export async function createPost(prevState: FormState, formData: FormData): Promise<FormState> {
+export async function createPost(
+  prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login"); // kiểm tra lại ở server
+
   const title = String(formData.get("title")).trim();
   const body = String(formData.get("body")).trim();
 
@@ -21,13 +28,16 @@ export async function createPost(prevState: FormState, formData: FormData): Prom
   }
 
   await new Promise((resolve) => setTimeout(resolve, 1500)); // giả lập lưu chậm
-  const post = await addLocalPost({ title, body });
+  const post = await addLocalPost({ title, body, authorId: user.id });
   updateTag("posts");
   redirect(`/blog/${post.id}`);
 }
 
 export async function deletePost(id: number) {
-  await deleteLocalPost(id);
+  const user = await getCurrentUser();
+  if (!user) redirect("/login"); // tab cũ, đã đăng xuất → không cho xóa
+
+  await deleteLocalPost(id, user.id);
   updateTag("posts");
   redirect("/blog");
 }
