@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import SearchBox from "./search-box";
 
 export default function BlogLayout({ children }: LayoutProps<"/blog">) {
   return (
@@ -11,11 +13,9 @@ export default function BlogLayout({ children }: LayoutProps<"/blog">) {
         >
           + Viết bài mới
         </Link>
-        <input
-          type="search"
-          placeholder="Tìm bài viết..."
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
+        <Suspense fallback={<div className="h-[42px]" />}>
+          <SearchBox />
+        </Suspense>
         <p className="text-sm text-zinc-500">
           Sidebar này nằm trong app/blog/layout.tsx
         </p>

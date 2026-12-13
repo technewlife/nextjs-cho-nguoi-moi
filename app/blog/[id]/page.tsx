@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getPost, getPosts } from "@/lib/posts";
+import { getPost, searchPosts } from "@/lib/posts";
 import Comments from "./comments";
 import DeleteButton from "./delete-button";
 
 export async function generateStaticParams() {
-  const posts = await getPosts();
+  // dựng sẵn trang cho các bài mới nhất (trang đầu của danh sách)
+  const { posts } = await searchPosts("", 1);
   return posts.map((post) => ({ id: String(post.id) }));
 }
 

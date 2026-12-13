@@ -1,14 +1,45 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { posts, users } from "./schema";
 import type { Post } from "./posts";
 
 // Kết nối tới PostgreSQL (địa chỉ nằm trong file .env.local)
-const db = drizzle(process.env.DATABASE_URL!);
+// logger: true → in mỗi câu SQL ra terminal, để xem Drizzle làm gì
+const db = drizzle(process.env.DATABASE_URL!, { logger: true });
 
-export async function readLocalPosts(): Promise<Post[]> {
-  const rows = await db.select().from(posts).orderBy(desc(posts.id));
-  return rows.map((row) => ({ userId: 0, ...row }));
+export const PAGE_SIZE = 5;
+
+// % và _ có nghĩa đặc biệt trong LIKE: thêm \ phía trước để tìm đúng chữ
+function escapeLike(text: string) {
+  return text.replace(/[\\%_]/g, "\\$&");
+}
+
+// Tìm bài theo tiêu đề, chỉ lấy một trang; kèm tổng số bài và số trang
+export async function searchLocalPosts(q: string, page: number) {
+  const where = q ? ilike(posts.title, `%${escapeLike(q)}%`) : undefined;
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(posts)
+    .where(where);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // page đến từ URL nên không đáng tin: trang quá lớn thì lấy trang cuối
+  const current = Math.min(page, totalPages);
+
+  const rows = await db
+    .select()
+    .from(posts)
+    .where(where)
+    .orderBy(desc(posts.id))
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
+
+  return { posts: rows, total, totalPages, page: current };
+}
+
+export async function findLocalPost(id: number): Promise<Post | null> {
+  const [post] = await db.select().from(posts).where(eq(posts.id, id));
+  return post ?? null;
 }
 
 type NewPost = { title: string; body: string; authorId: number };
