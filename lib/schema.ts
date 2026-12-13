@@ -1,3 +1,4 @@
+import { relations } from "drizzle-orm";
 import {
   integer,
   pgTable,
@@ -39,3 +40,26 @@ export const likes = pgTable(
   // khóa chính gồm 2 cột: mỗi người chỉ thích một bài một lần
   (t) => [primaryKey({ columns: [t.postId, t.userId] })],
 );
+
+// Bảng comments: mỗi bình luận thuộc về MỘT bài và MỘT người viết
+export const comments = pgTable("comments", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  postId: integer("post_id")
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  authorId: integer("author_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  body: text().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+// Quan hệ nhiều-một: nhiều bình luận → một người viết
+export const commentsRelations = relations(comments, ({ one }) => ({
+  author: one(users, {
+    fields: [comments.authorId],
+    references: [users.id],
+  }),
+}));

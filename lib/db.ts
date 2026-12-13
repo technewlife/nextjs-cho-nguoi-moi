@@ -2,12 +2,14 @@
 import "server-only";
 import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { likes, posts, users } from "./schema";
+import * as schema from "./schema";
+import { comments, likes, posts, users } from "./schema";
 import type { Post } from "./posts";
 
 // Kết nối tới PostgreSQL (địa chỉ nằm trong file .env.local)
 // logger: true → in mỗi câu SQL ra terminal, để xem Drizzle làm gì
-const db = drizzle(process.env.DATABASE_URL!, { logger: true });
+// schema: để Drizzle biết các quan hệ, dùng được db.query … with
+const db = drizzle(process.env.DATABASE_URL!, { schema, logger: true });
 
 export const PAGE_SIZE = 5;
 
@@ -51,6 +53,22 @@ export async function addLocalPost(data: NewPost) {
   return post;
 }
 
+type PostChanges = { title: string; body: string };
+
+export async function updateLocalPost(
+  id: number,
+  authorId: number,
+  data: PostChanges,
+) {
+  // chỉ sửa khi đúng id VÀ đúng tác giả; returning: có sửa được không
+  const rows = await db
+    .update(posts)
+    .set(data)
+    .where(and(eq(posts.id, id), eq(posts.authorId, authorId)))
+    .returning({ id: posts.id });
+  return rows.length > 0;
+}
+
 export async function deleteLocalPost(id: number, authorId: number) {
   // chỉ xóa khi đúng id VÀ đúng tác giả
   await db
@@ -84,6 +102,23 @@ export async function toggleLocalLike(postId: number, userId: number) {
   if (removed.length === 0) {
     await db.insert(likes).values({ postId, userId });
   }
+}
+
+// ----- Bình luận -----
+
+// Bình luận của một bài (mới nhất trước), kèm tên người viết
+export async function findComments(postId: number) {
+  return db.query.comments.findMany({
+    where: eq(comments.postId, postId),
+    orderBy: desc(comments.id),
+    with: { author: { columns: { name: true } } },
+  });
+}
+
+type NewComment = { postId: number; authorId: number; body: string };
+
+export async function addLocalComment(data: NewComment) {
+  await db.insert(comments).values(data);
 }
 
 // ----- Tài khoản người dùng -----

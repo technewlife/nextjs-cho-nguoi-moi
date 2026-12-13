@@ -12,5 +12,5 @@ export async function proxy(request: NextRequest) {
 
 // Chỉ chạy proxy cho những đường dẫn này
 export const config = {
-  matcher: ["/blog/new"],
+  matcher: ["/blog/new", "/blog/:id/edit"],
 };

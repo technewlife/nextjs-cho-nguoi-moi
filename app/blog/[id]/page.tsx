@@ -4,6 +4,7 @@ import { getPost, searchPosts } from "@/lib/posts";
 import Comments from "./comments";
 import BackButton from "./back-button";
 import DeleteButton from "./delete-button";
+import EditLink from "./edit-link";
 import Likes from "./likes";
 
 export async function generateStaticParams() {
@@ -30,17 +31,21 @@ export default async function PostPage({ params }: PageProps<"/blog/[id]">) {
       <h1 className="mt-2 text-3xl font-bold">{post.title}</h1>
       <p className="mt-6 whitespace-pre-line leading-8">{post.body}</p>
 
-      <Suspense fallback={<p className="mt-6 h-9" />}>
-        <Likes postId={post.id} />
-      </Suspense>
+      <div className="flex gap-3">
+        <Suspense fallback={<p className="mt-6 h-9" />}>
+          <Likes postId={post.id} />
+        </Suspense>
+        <Suspense>
+          <EditLink postId={post.id} authorId={post.authorId} />
+        </Suspense>
+        <Suspense>
+          <DeleteButton postId={post.id} authorId={post.authorId} />
+        </Suspense>
+      </div>
 
-      <Suspense>
-        <DeleteButton postId={post.id} authorId={post.authorId} />
-      </Suspense>
-
-      <h2 className="mt-10 mb-4 text-xl font-bold">Bình luận</h2>
+      <h2 className="mt-6 mb-2 text-xl font-bold">Bình luận</h2>
       <Suspense fallback={<p className="text-zinc-500">Đang tải bình luận...</p>}>
-        <Comments postId={id} />
+        <Comments postId={post.id} />
       </Suspense>
     </article>
   );
