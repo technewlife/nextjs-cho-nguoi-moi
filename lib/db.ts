@@ -1,6 +1,8 @@
+// Chỉ chạy ở server: lỡ import vào Client Component là báo lỗi ngay
+import "server-only";
 import { and, count, desc, eq, ilike } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { posts, users } from "./schema";
+import { likes, posts, users } from "./schema";
 import type { Post } from "./posts";
 
 // Kết nối tới PostgreSQL (địa chỉ nằm trong file .env.local)
@@ -54,6 +56,34 @@ export async function deleteLocalPost(id: number, authorId: number) {
   await db
     .delete(posts)
     .where(and(eq(posts.id, id), eq(posts.authorId, authorId)));
+}
+
+// ----- Lượt thích -----
+
+// Bài có bao nhiêu lượt thích, và người đang xem đã thích chưa
+export async function getLikeInfo(postId: number, userId?: number) {
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(likes)
+    .where(eq(likes.postId, postId));
+  const mine = userId
+    ? await db
+        .select()
+        .from(likes)
+        .where(and(eq(likes.postId, postId), eq(likes.userId, userId)))
+    : [];
+  return { count: total, liked: mine.length > 0 };
+}
+
+// Đã thích thì bỏ thích, chưa thích thì thêm
+export async function toggleLocalLike(postId: number, userId: number) {
+  const removed = await db
+    .delete(likes)
+    .where(and(eq(likes.postId, postId), eq(likes.userId, userId)))
+    .returning();
+  if (removed.length === 0) {
+    await db.insert(likes).values({ postId, userId });
+  }
 }
 
 // ----- Tài khoản người dùng -----

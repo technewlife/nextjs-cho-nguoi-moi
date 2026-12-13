@@ -1,9 +1,9 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { addLocalPost, deleteLocalPost } from "@/lib/db";
+import { addLocalPost, deleteLocalPost, toggleLocalLike } from "@/lib/db";
 
 export type FormState = {
   errors?: { title?: string; body?: string };
@@ -40,4 +40,13 @@ export async function deletePost(id: number) {
   await deleteLocalPost(id, user.id);
   updateTag("posts");
   redirect("/blog");
+}
+
+export async function toggleLike(postId: number) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login"); // phải đăng nhập mới thích được
+
+  await new Promise((r) => setTimeout(r, 1500)); // giả lập mạng chậm
+  await toggleLocalLike(postId, user.id);
+  refresh(); // dựng lại dữ liệu của trang đang xem
 }

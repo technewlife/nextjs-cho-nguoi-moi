@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import NavLink from "./nav-link";
 import UserMenu from "./user-menu";
 
 const geistSans = Geist({
@@ -29,9 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <header className="border-b border-zinc-200">
           <nav className="mx-auto flex max-w-4xl gap-6 px-6 py-4 font-medium">
-            <Link href="/">Trang chủ</Link>
-            <Link href="/about">Giới thiệu</Link>
-            <Link href="/blog">Blog</Link>
+            <NavLink href="/">Trang chủ</NavLink>
+            <NavLink href="/about">Giới thiệu</NavLink>
+            <NavLink href="/blog">Blog</NavLink>
             <Suspense>
               <UserMenu />
             </Suspense>

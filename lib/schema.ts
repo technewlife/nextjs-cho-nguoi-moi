@@ -1,4 +1,10 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 // Bảng users: mỗi dòng là một tài khoản
 export const users = pgTable("users", {
@@ -18,3 +24,18 @@ export const posts = pgTable("posts", {
     .defaultNow(),
   authorId: integer("author_id").references(() => users.id),
 });
+
+// Bảng likes: mỗi dòng là "người dùng X thích bài Y"
+export const likes = pgTable(
+  "likes",
+  {
+    postId: integer("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  // khóa chính gồm 2 cột: mỗi người chỉ thích một bài một lần
+  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
+);

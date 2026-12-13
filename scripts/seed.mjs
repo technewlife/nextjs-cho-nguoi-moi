@@ -57,7 +57,8 @@ await client.connect();
 const { rows } = await client.query("SELECT id FROM users LIMIT 1");
 const authorId = rows[0]?.id ?? null;
 
-await client.query("TRUNCATE posts RESTART IDENTITY");
+// CASCADE: xóa luôn lượt thích của các bài cũ (bảng likes trỏ tới posts, từ Tập 7)
+await client.query("TRUNCATE posts RESTART IDENTITY CASCADE");
 // thêm từ cũ đến mới, để bài mới nhất có id lớn nhất
 for (const title of [...titles].reverse()) {
   const body = `Bài viết mẫu: ${title}. Chỉ để thử tìm kiếm và phân trang.`;
