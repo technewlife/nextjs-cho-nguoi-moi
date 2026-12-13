@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js cho người mới
 
-## Getting Started
+Mã nguồn blog được làm dần qua series [Next.js cho người mới](https://www.youtube.com/playlist?list=PLUJCp67BdLF4) của kênh [TechNewLife](https://www.youtube.com/@TechNewLife?sub_confirmation=1).
 
-First, run the development server:
+| Tập | Video | Mã cuối tập |
+| --- | --- | --- |
+| 1 | [Cài đặt và tạo dự án đầu tiên](https://youtu.be/igh2HctrNso) | xem `tap-3` |
+| 2 | [Layout, lấy dữ liệu và cache](https://youtu.be/mKACRzaUyBk) | xem `tap-3` |
+| 3 | [Server Actions và form](https://youtu.be/G60U2uCgPNw) | `tap-3` |
+| 4 | [PostgreSQL, Docker và Drizzle](https://youtu.be/v5NMU1f0Ly8) | `tap-4` |
+| 5 | [Đăng ký, đăng nhập](https://youtu.be/n-zbl3vt4yY) | `tap-5` |
+| 6 | [Tìm kiếm và phân trang](https://youtu.be/A2ekOvFapUE) | `tap-6` |
+| 7 | [Nút Thích, Server và Client Component](https://youtu.be/ZejwF0WDUhE) | `tap-7` |
+| 8 | [Next.js dựng trang khi nào](https://youtu.be/HDJ80tsjoyU) | `tap-8` |
+| 9 | [Bình luận và phân quyền tác giả](https://youtu.be/KqJ25hdQmA4) | `tap-9` |
+| 10 | [Tự làm API cho blog](https://youtu.be/rWbx8EK9IIA) | `tap-10` |
+| 11 | [Ảnh bìa, font và logo](https://youtu.be/yic2EMxpkxk) | `tap-11` |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Xem mã đúng như cuối một tập:
+
+```
+git checkout tap-5
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Chạy bản mới nhất
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Cần Node.js và Docker.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+docker run --name blog-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=blog -p 5432:5432 -v blog-data:/var/lib/postgresql/data -d postgres:17
+```
 
-## Learn More
+Chép `.env.example` thành `.env.local`, điền `SESSION_SECRET` và `API_TOKEN` (cách tạo ghi ngay trong file). Rồi:
 
-To learn more about Next.js, take a look at the following resources:
+```
+npm install
+npx drizzle-kit push
+npm run seed
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Mở http://localhost:3000. Các tài khoản và mật khẩu trong dữ liệu mẫu chỉ để học trên máy bạn.
