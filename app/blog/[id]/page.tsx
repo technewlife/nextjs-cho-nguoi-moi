@@ -9,6 +9,10 @@ export async function generateStaticParams() {
   return posts.map((post) => ({ id: String(post.id) }));
 }
 
+function formatDate(date: Date) {
+  return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+}
+
 export default async function PostPage({ params }: PageProps<"/blog/[id]">) {
   const { id } = await params;
   const post = await getPost(id);
@@ -16,7 +20,10 @@ export default async function PostPage({ params }: PageProps<"/blog/[id]">) {
 
   return (
     <article>
-      <p className="text-sm text-zinc-500">Bài viết #{post.id}</p>
+      <p className="text-sm text-zinc-500">
+        Bài viết #{post.id}
+        {post.createdAt && ` · Đăng lúc ${formatDate(post.createdAt)}`}
+      </p>
       <h1 className="mt-2 text-3xl font-bold">{post.title}</h1>
       <p className="mt-6 whitespace-pre-line leading-8">{post.body}</p>
 

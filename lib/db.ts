@@ -1,24 +1,21 @@
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { desc, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { posts } from "./schema";
 import type { Post } from "./posts";
 
-// Lưu bài viết vào một file JSON ngay trong dự án (chỉ để học, tập sau dùng database)
-const FILE = path.join(process.cwd(), "data", "posts.json");
+// Kết nối tới PostgreSQL (địa chỉ nằm trong file .env.local)
+const db = drizzle(process.env.DATABASE_URL!);
 
 export async function readLocalPosts(): Promise<Post[]> {
-  const text = await readFile(FILE, "utf8");
-  return JSON.parse(text);
+  const rows = await db.select().from(posts).orderBy(desc(posts.id));
+  return rows.map((row) => ({ userId: 0, ...row }));
 }
 
 export async function addLocalPost(data: { title: string; body: string }) {
-  const posts = await readLocalPosts();
-  const id = Math.max(1000, ...posts.map((p) => p.id)) + 1;
-  const post: Post = { userId: 0, id, ...data };
-  await writeFile(FILE, JSON.stringify([post, ...posts], null, 2));
+  const [post] = await db.insert(posts).values(data).returning();
   return post;
 }
 
 export async function deleteLocalPost(id: number) {
-  const posts = await readLocalPosts();
-  await writeFile(FILE, JSON.stringify(posts.filter((p) => p.id !== id), null, 2));
+  await db.delete(posts).where(eq(posts.id, id));
 }
