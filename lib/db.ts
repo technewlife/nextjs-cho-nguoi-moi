@@ -46,7 +46,12 @@ export async function findLocalPost(id: number): Promise<Post | null> {
   return post ?? null;
 }
 
-type NewPost = { title: string; body: string; authorId: number };
+type NewPost = {
+  title: string;
+  body: string;
+  authorId: number;
+  cover?: string | null; // tên file ảnh bìa
+};
 
 export async function addLocalPost(data: NewPost) {
   const [post] = await db.insert(posts).values(data).returning();

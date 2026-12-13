@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getPost, searchPosts } from "@/lib/posts";
 import Comments from "./comments";
@@ -29,6 +30,19 @@ export default async function PostPage({ params }: PageProps<"/blog/[id]">) {
         {post.createdAt && ` · Đăng lúc ${formatDate(post.createdAt)}`}
       </p>
       <h1 className="mt-2 text-3xl font-bold">{post.title}</h1>
+      {post.cover && (
+        // khung giữ chỗ đúng tỉ lệ 1200×630, ảnh lấp đầy khung (fill)
+        <div className="relative mt-4 aspect-[1200/630] rounded-lg bg-zinc-100">
+          <Image
+            src={`/uploads/${post.cover}`}
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 640px"
+            className="rounded-lg object-cover"
+            preload
+          />
+        </div>
+      )}
       <p className="mt-6 whitespace-pre-line leading-8">{post.body}</p>
 
       <div className="flex gap-3">

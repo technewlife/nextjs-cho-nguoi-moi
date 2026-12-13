@@ -8,6 +8,7 @@ export type Post = {
   body: string;
   createdAt: Date;
   authorId: number | null; // id người viết bài
+  cover: string | null; // tên file ảnh bìa
 };
 
 // Số trang lấy từ URL: chữ, số 0 hay số âm đều quay về trang 1

@@ -24,6 +24,7 @@ export const posts = pgTable("posts", {
     .notNull()
     .defaultNow(),
   authorId: integer("author_id").references(() => users.id),
+  cover: text(), // tên file ảnh bìa (Tập 11), có thể để trống
 });
 
 // Bảng likes: mỗi dòng là "người dùng X thích bài Y"

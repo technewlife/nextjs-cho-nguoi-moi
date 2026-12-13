@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { checkCover, saveCover } from "@/lib/uploads";
 import {
   addLocalComment,
   addLocalPost,
@@ -12,7 +13,7 @@ import {
 } from "@/lib/db";
 
 export type FormState = {
-  errors?: { title?: string; body?: string };
+  errors?: { title?: string; body?: string; cover?: string };
   values?: { title: string; body: string };
   message?: string;
 };
@@ -38,8 +39,22 @@ export async function createPost(
   const errors = checkPost(title, body);
   if (errors) return { errors, values: { title, body } };
 
+  // ảnh bìa không bắt buộc: chỉ xử lý khi người dùng có chọn file
+  const cover = formData.get("cover");
+  let coverName: string | null = null;
+  if (cover instanceof File && cover.size > 0) {
+    const error = checkCover(cover);
+    if (error) return { errors: { cover: error }, values: { title, body } };
+    coverName = await saveCover(cover);
+  }
+
   await new Promise((r) => setTimeout(r, 1500)); // giả lập lưu chậm
-  const post = await addLocalPost({ title, body, authorId: user.id });
+  const post = await addLocalPost({
+    title,
+    body,
+    authorId: user.id,
+    cover: coverName,
+  });
   updateTag("posts");
   redirect(`/blog/${post.id}`);
 }
