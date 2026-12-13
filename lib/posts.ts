@@ -10,6 +10,12 @@ export type Post = {
   authorId: number | null; // id người viết bài
 };
 
+// Số trang lấy từ URL: chữ, số 0 hay số âm đều quay về trang 1
+export function parsePage(value?: string | null) {
+  const n = Number.parseInt(value ?? "", 10);
+  return Number.isInteger(n) && n > 0 ? n : 1;
+}
+
 export async function searchPosts(q: string, page: number) {
   "use cache";
   cacheLife("hours");

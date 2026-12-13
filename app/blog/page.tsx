@@ -1,15 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { searchPosts } from "@/lib/posts";
+import { parsePage, searchPosts } from "@/lib/posts";
 import Pagination from "./pagination";
 
 type Props = { searchParams: Promise<{ q?: string; page?: string }> };
-
-// Số trang lấy từ URL: chữ, số 0 hay số âm đều quay về trang 1
-function parsePage(value?: string) {
-  const n = Number.parseInt(value ?? "", 10);
-  return Number.isInteger(n) && n > 0 ? n : 1;
-}
 
 export default function BlogPage({ searchParams }: Props) {
   return (

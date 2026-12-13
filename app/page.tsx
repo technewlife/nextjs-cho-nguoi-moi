@@ -1,13 +1,24 @@
 import Link from "next/link";
+import { searchPosts } from "@/lib/posts";
+import LoadMore from "./load-more";
 
-export default function Home() {
+export default async function Home() {
+  // ở server: gọi thẳng hàm lấy dữ liệu, không đi qua API
+  const { posts, totalPages } = await searchPosts("", 1);
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4">
-      <h1 className="text-4xl font-bold">Xin chào Next.js!</h1>
-      <p className="text-lg text-zinc-600">Đây là trang web đầu tiên của mình.</p>
-      <Link href="/about" className="text-blue-600 underline">
-        Xem trang Giới thiệu
-      </Link>
+    <main>
+      <h1 className="mb-6 text-3xl font-bold">Bài mới nhất</h1>
+      <ul className="space-y-2">
+        {posts.map((post) => (
+          <li key={post.id}>
+            <Link href={`/blog/${post.id}`} className="hover:underline">
+              {post.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <LoadMore totalPages={totalPages} />
     </main>
   );
 }
