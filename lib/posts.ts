@@ -3,7 +3,13 @@ import { readLocalPosts } from "./db";
 
 const API_URL = "https://jsonplaceholder.typicode.com";
 
-export type Post = { userId: number; id: number; title: string; body: string; createdAt?: Date };
+export type Post = {
+  userId: number;
+  id: number;
+  title: string;
+  body: string;
+  createdAt?: Date; // chỉ bài lưu trong database mới có
+};
 
 export async function getPosts(): Promise<Post[]> {
   "use cache";
